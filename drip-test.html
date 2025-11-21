@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Drip Test Setup Planner</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #f5f5f5;
+      color: #111827;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin-top: 0;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.4fr 1.6fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .panel h2 {
+      font-size: 1.1rem;
+      margin: 0 0 8px 0;
+    }
+
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 8px 12px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    label {
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .label-main {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .label-main span {
+      line-height: 1.15;
+    }
+
+    .label-main small {
+      font-size: 0.7rem;
+      color: #6b7280;
+    }
+
+    select,
+    input[type="number"] {
+      width: 100%;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      font-size: 0.85rem;
+    }
+
+    input[type="radio"] {
+      margin-right: 4px;
+    }
+
+    .fixed-info {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: #4b5563;
+    }
+
+    button {
+      border-radius: 6px;
+      border: none;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      background: #2563eb;
+      color: white;
+    }
+
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .solve-row {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+
+    .message {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      min-height: 1.4em;
+    }
+
+    .message.info {
+      color: #2563eb;
+    }
+
+    .message.ok {
+      color: #15803d;
+    }
+
+    .message.error {
+      color: #b91c1c;
+    }
+
+    svg {
+      width: 100%;
+      height: 420px;
+      border-radius: 10px;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+    }
+
+    .legend {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <h1>Drip Test Setup Planner</h1>
+  <p style="font-size:0.85rem; color:#4b5563; margin-bottom:12px;">
+    Geometry matches your drawing: tables (gray), tool stand (red, in back), device stand (blue), DUT (purple),
+    dispenser (brown), needles (yellow). Constraint: distance from needle tip to DUT top = target gap (default 7.8").
+  </p>
+
+  <div class="layout">
+    <!-- Inputs panel -->
+    <div class="panel">
+      <h2>Inputs & Constraint</h2>
+
+      <div class="inputs-grid">
+        <!-- Tool stand height -->
+        <label>
+          <span class="label-main">
+            <span>Universal tool stand height (H<sub>tool</sub>)</span>
+            <small>Tabletop → bottom of dispenser, 26"–32"</small>
+          </span>
+        </label>
+        <select id="toolHeight"></select>
+
+        <!-- Device stand height -->
+        <label>
+          <span class="label-main">
+            <span>Device stand height (H<sub>stand</sub>)</span>
+            <small>Floor → top of stand plate, 23.5"–46.5"</small>
+          </span>
+        </label>
+        <select id="standHeight"></select>
+
+        <!-- DUT height (fixed, but visible) -->
+        <label>
+          <span class="label-main">
+            <span>DUT height (H<sub>DUT</sub>)</span>
+            <small>Fixed, used in visualization</small>
+          </span>
+        </label>
+        <input type="number" id="dutHeight" value="9" step="0.1" disabled />
+
+        <!-- Needle length -->
+        <label>
+          <span class="label-main">
+            <span>Drip needle length (L<sub>needle</sub>)</span>
+            <small>Bottom of dispenser → needle tip, 0.25"–2"</small>
+          </span>
+        </label>
+        <select id="needleLength"></select>
+
+        <!-- Target gap -->
+        <label>
+          <span class="label-main">
+            <span>Target gap (needle tip → DUT top)</span>
+            <small>Default 7.8" (free numeric entry)</small>
+          </span>
+        </label>
+        <input type="number" id="targetGap" value="7.8" min="0" max="50" step="0.05" />
+      </div>
+
+      <div class="fixed-info">
+        <strong>Fixed for this setup:</strong><br />
+        • Table height: 30" from floor to tabletop (gray)<br />
+        • Dispenser drawn as 4" tall brown block<br />
+        • DUT height: 9" (purple)
+      </div>
+
+      <div class="solve-row">
+        <span><strong>Solve for:</strong></span>
+        <label><input type="radio" name="solveFor" value="none" checked /> None (just compute gap)</label>
+        <label><input type="radio" name="solveFor" value="tool" /> H<sub>tool</sub> (tool stand)</label>
+        <label><input type="radio" name="solveFor" value="stand" /> H<sub>stand</sub> (device stand)</label>
+        <label><input type="radio" name="solveFor" value="needle" /> L<sub>needle</sub> (needle)</label>
+        <button id="solveBtn">Solve &amp; Update</button>
+      </div>
+
+      <div id="message" class="message"></div>
+    </div>
+
+    <!-- Visualization panel -->
+    <div class="panel">
+      <h2>Setup Visualization (Side View)</h2>
+      <svg id="setupSvg" viewBox="0 0 600 420"></svg>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#d1d5db;"></div>
+          <span>Tables (30")</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#ef4444;"></div>
+          <span>Universal tool stand (back)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#3b82f6;"></div>
+          <span>Device stand</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#8b5cf6;"></div>
+          <span>DUT (9")</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#a16207;"></div>
+          <span>Dispenser (pan)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#facc15;"></div>
+          <span>Drip needles</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:#111827;"></div>
+          <span>All dimensions (black)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Fixed constants (inches)
+  const TABLE_HEIGHT = 30;
+  const DISPENSER_HEIGHT = 4;
+  const DUT_HEIGHT = 9;
+
+  const TOOL_MIN = 26, TOOL_MAX = 32;
+  const STAND_MIN = 23.5, STAND_MAX = 46.5;
+  const NEEDLE_MIN = 0.25, NEEDLE_MAX = 2;
+
+  const STEP = 0.25;
+
+  const toolSelect = document.getElementById("toolHeight");
+  const standSelect = document.getElementById("standHeight");
+  const needleSelect = document.getElementById("needleLength");
+  const targetGapInput = document.getElementById("targetGap");
+  const solveBtn = document.getElementById("solveBtn");
+  const svg = document.getElementById("setupSvg");
+  const messageEl = document.getElementById("message");
+
+  function populateSelect(select, min, max, step, defaultValue) {
+    select.innerHTML = "";
+    let selectedIndex = 0;
+    let idx = 0;
+    for (let v = min; v <= max + 1e-6; v += step) {
+      const rounded = Math.round(v * 100) / 100;
+      const opt = document.createElement("option");
+      opt.value = rounded.toFixed(2);
+      opt.textContent = rounded.toFixed(2) + '"';
+      if (Math.abs(rounded - defaultValue) < step / 2) {
+        opt.selected = true;
+        selectedIndex = idx;
+      }
+      select.appendChild(opt);
+      idx++;
+    }
+    select.selectedIndex = selectedIndex;
+  }
+
+  function getSolveMode() {
+    const radios = document.querySelectorAll('input[name="solveFor"]');
+    for (const r of radios) {
+      if (r.checked) return r.value;
+    }
+    return "none";
+  }
+
+  function setMessage(text, type) {
+    messageEl.textContent = text || "";
+    messageEl.className = "message " + (type || "");
+  }
+
+  function clamp(val, min, max) {
+    return Math.min(Math.max(val, min), max);
+  }
+
+  // Geometry:
+  // Tabletop height: TABLE_HEIGHT
+  // Bottom of dispenser: TABLE_HEIGHT + H_tool
+  // Needle tip: TABLE_HEIGHT + H_tool - L_needle
+  // DUT top: H_stand + DUT_HEIGHT
+  // Gap = (needle tip) - (DUT top)
+  function computeAndDraw(mode) {
+    let H_tool = parseFloat(toolSelect.value) || 0;
+    let H_stand = parseFloat(standSelect.value) || 0;
+    let L_needle = parseFloat(needleSelect.value) || 0;
+    const targetGap = parseFloat(targetGapInput.value) || 0;
+
+    let errors = [];
+
+    if (mode === "tool") {
+      const needed = targetGap + H_stand + DUT_HEIGHT + L_needle - TABLE_HEIGHT;
+      if (needed < TOOL_MIN || needed > TOOL_MAX) {
+        errors.push(
+          `Cannot solve for tool stand height: required ${needed.toFixed(2)}" is outside ${TOOL_MIN}"–${TOOL_MAX}".`
+        );
+      } else {
+        H_tool = Math.round(needed / STEP) * STEP;
+        populateSelect(toolSelect, TOOL_MIN, TOOL_MAX, STEP, H_tool);
+      }
+    } else if (mode === "stand") {
+      const needed = TABLE_HEIGHT + H_tool - L_needle - DUT_HEIGHT - targetGap;
+      if (needed < STAND_MIN || needed > STAND_MAX) {
+        errors.push(
+          `Cannot solve for device stand height: required ${needed.toFixed(2)}" is outside ${STAND_MIN}"–${STAND_MAX}".`
+        );
+      } else {
+        H_stand = Math.round(needed / STEP) * STEP;
+        populateSelect(standSelect, STAND_MIN, STAND_MAX, STEP, H_stand);
+      }
+    } else if (mode === "needle") {
+      const needed = TABLE_HEIGHT + H_tool - (H_stand + DUT_HEIGHT) - targetGap;
+      if (needed < NEEDLE_MIN || needed > NEEDLE_MAX) {
+        errors.push(
+          `Cannot solve for needle length: required ${needed.toFixed(2)}" is outside ${NEEDLE_MIN}"–${NEEDLE_MAX}".`
+        );
+      } else {
+        L_needle = Math.round(needed / STEP) * STEP;
+        populateSelect(needleSelect, NEEDLE_MIN, NEEDLE_MAX, STEP, L_needle);
+      }
+    }
+
+    // Read snapped values from selects
+    H_tool = parseFloat(toolSelect.value) || H_tool;
+    H_stand = parseFloat(standSelect.value) || H_stand;
+    L_needle = parseFloat(needleSelect.value) || L_needle;
+
+    H_tool = clamp(H_tool, TOOL_MIN, TOOL_MAX);
+    H_stand = clamp(H_stand, STAND_MIN, STAND_MAX);
+    L_needle = clamp(L_needle, NEEDLE_MIN, NEEDLE_MAX);
+
+    const dispenserBottom = TABLE_HEIGHT + H_tool;
+    const needleTip = dispenserBottom - L_needle;
+    const dutTop = H_stand + DUT_HEIGHT;
+    const actualGap = needleTip - dutTop;
+    const diff = actualGap - targetGap;
+
+    let msg = `Current gap (needle tip → DUT top) = ${actualGap.toFixed(2)}" (target ${targetGap.toFixed(2)}"). `;
+    msg += `Offset = ${diff >= 0 ? "+" : ""}${diff.toFixed(2)}".`;
+
+    if (errors.length) {
+      setMessage(errors.join(" ") + " " + msg, "error");
+    } else if (Math.abs(diff) <= 0.05) {
+      setMessage(msg + " Within ±0.05\" of target.", "ok");
+    } else {
+      setMessage(msg, "info");
+    }
+
+    drawSetup(H_tool, H_stand, L_needle, actualGap);
+  }
+
+  function drawSetup(H_tool, H_stand, L_needle, gap) {
+    svg.innerHTML = "";
+
+    const width = 600;
+    const height = 420;
+    const groundY = height - 40;
+
+    const dispenserBottomHeight = TABLE_HEIGHT + H_tool;
+    const dispenserTopHeight = dispenserBottomHeight + DISPENSER_HEIGHT;
+    const needleTipHeight = dispenserBottomHeight - L_needle;
+    const standTopHeight = H_stand;
+    const dutTopHeight = standTopHeight + 0.8 + DUT_HEIGHT;
+
+    // compute max height so drawing scales with inputs
+    const maxHeightInches = Math.max(
+      TABLE_HEIGHT,
+      dispenserTopHeight + 4,   // little margin above dispenser
+      dutTopHeight + 4
+    );
+    const topMargin = 20;
+    const available = groundY - topMargin;
+    const scale = available / maxHeightInches;
+
+    const yFromInches = (hIn) => groundY - hIn * scale;
+
+    // Background
+    const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    bg.setAttribute("x", "0");
+    bg.setAttribute("y", "0");
+    bg.setAttribute("width", width);
+    bg.setAttribute("height", height);
+    bg.setAttribute("fill", "#f3f4f6");
+    svg.appendChild(bg);
+
+    const tableWidth = 140;
+    const leftTableX = 60;
+    const gapPx = 27 * 5.5; // horizontal spacing scale
+    const rightTableX = leftTableX + tableWidth + gapPx;
+    const tableTopY = yFromInches(TABLE_HEIGHT);
+    const centerX = (leftTableX + tableWidth + rightTableX) / 2;
+
+    // --- Tool stand (RED, in back) ---
+    const outerTopWidth = (rightTableX + tableWidth - (leftTableX)) * 0.55;
+    const outerTopLeft = centerX - outerTopWidth / 2;
+    const outerTopRight = centerX + outerTopWidth / 2;
+    const outerBottomLeft = leftTableX + 15;
+    const outerBottomRight = rightTableX + tableWidth - 15;
+    const toolTopY = yFromInches(dispenserBottomHeight);
+
+    const toolPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    const dTool = [
+      "M", outerBottomLeft, tableTopY,
+      "L", outerTopLeft, toolTopY,
+      "L", outerTopRight, toolTopY,
+      "L", outerBottomRight, tableTopY,
+      "Z"
+    ].join(" ");
+    toolPath.setAttribute("d", dTool);
+    toolPath.setAttribute("fill", "#ef4444");
+    toolPath.setAttribute("stroke", "#b91c1c");
+    toolPath.setAttribute("stroke-width", "2");
+    svg.appendChild(toolPath);
+
+    // inner cut-out (white, rounded top) and hole grid
+    const innerInsetX = 25;
+    const innerInsetTop = 12;
+    const innerInsetBottom = 14;
+    const innerX = centerX - (outerTopWidth - innerInsetX) / 2;
+    const innerWidth = outerTopWidth - innerInsetX;
+    const innerTopY = toolTopY + innerInsetTop;
+    const innerHeight = tableTopY - innerTopY - innerInsetBottom;
+
+    const innerRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    innerRect.setAttribute("x", innerX);
+    innerRect.setAttribute("y", innerTopY);
+    innerRect.setAttribute("width", innerWidth);
+    innerRect.setAttribute("height", innerHeight);
+    innerRect.setAttribute("fill", "#ffffff");
+    innerRect.setAttribute("rx", "12");
+    innerRect.setAttribute("ry", "12");
+    svg.appendChild(innerRect);
+
+    // hole grid (light gray circles)
+    const rows = 3;
+    const cols = 7;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cx = innerX + (innerWidth * (c + 1)) / (cols + 1);
+        const cy = innerTopY + (innerHeight * (r + 1)) / (rows + 1);
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", cx);
+        circle.setAttribute("cy", cy);
+        circle.setAttribute("r", 2.2);
+        circle.setAttribute("fill", "#d1d5db");
+        svg.appendChild(circle);
+      }
+    }
+
+    // Ground line (in front of stand)
+    const ground = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    ground.setAttribute("x1", "20");
+    ground.setAttribute("y1", groundY);
+    ground.setAttribute("x2", width - 20);
+    ground.setAttribute("y2", groundY);
+    ground.setAttribute("stroke", "#4b5563");
+    ground.setAttribute("stroke-width", "2");
+    svg.appendChild(ground);
+
+    // Helper for generic rectangles
+    function drawRect(x, w, hIn, color, strokeColor="#9ca3af") {
+      const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      rect.setAttribute("x", x);
+      rect.setAttribute("width", w);
+      rect.setAttribute("y", yFromInches(hIn));
+      rect.setAttribute("height", hIn * scale);
+      rect.setAttribute("fill", color);
+      rect.setAttribute("stroke", strokeColor);
+      rect.setAttribute("stroke-width", "1");
+      return rect;
+    }
+
+    // Tables (gray) in front of stand
+    svg.appendChild(drawRect(leftTableX, tableWidth, TABLE_HEIGHT, "#d1d5db"));
+    svg.appendChild(drawRect(rightTableX, tableWidth, TABLE_HEIGHT, "#d1d5db"));
+
+    // Device stand (blue)
+    const standWidth = 20;
+    const standRect = drawRect(centerX - standWidth / 2, standWidth, H_stand, "#3b82f6", "#1d4ed8");
+    svg.appendChild(standRect);
+
+    // Stand top plate
+    const plateWidth = 80;
+    const plateHeightIn = 0.8;
+    const plateRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    plateRect.setAttribute("x", centerX - plateWidth / 2);
+    plateRect.setAttribute("width", plateWidth);
+    plateRect.setAttribute("y", yFromInches(H_stand + plateHeightIn));
+    plateRect.setAttribute("height", plateHeightIn * scale);
+    plateRect.setAttribute("fill", "#1d4ed8");
+    plateRect.setAttribute("stroke", "#1d4ed8");
+    plateRect.setAttribute("stroke-width", "1");
+    svg.appendChild(plateRect);
+
+    // DUT (purple)
+    const dutWidth = 50;
+    const dutBottomHeight = H_stand + plateHeightIn;
+    const dutRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    dutRect.setAttribute("x", centerX - dutWidth / 2);
+    dutRect.setAttribute("width", dutWidth);
+    dutRect.setAttribute("y", yFromInches(dutBottomHeight + DUT_HEIGHT));
+    dutRect.setAttribute("height", DUT_HEIGHT * scale);
+    dutRect.setAttribute("fill", "#8b5cf6");
+    dutRect.setAttribute("stroke", "#4c1d95");
+    dutRect.setAttribute("stroke-width", "1");
+    svg.appendChild(dutRect);
+
+    const dutTop = dutBottomHeight + DUT_HEIGHT;
+
+    // Dispenser (brown) on top of tool stand
+    const dispWidth = innerWidth * 0.95;
+    const dispX = centerX - dispWidth / 2;
+    const dispRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    dispRect.setAttribute("x", dispX);
+    dispRect.setAttribute("width", dispWidth);
+    dispRect.setAttribute("y", yFromInches(dispenserTopHeight));
+    dispRect.setAttribute("height", DISPENSER_HEIGHT * scale);
+    dispRect.setAttribute("fill", "#a16207");
+    dispRect.setAttribute("stroke", "#78350f");
+    dispRect.setAttribute("stroke-width", "1.5");
+    svg.appendChild(dispRect);
+
+    // Needles (yellow)
+    const needleTopY = yFromInches(dispenserBottomHeight);
+    const needleTipY = yFromInches(needleTipHeight);
+
+    const numNeedles = 9;
+    const spacing = dispWidth / (numNeedles + 1);
+    for (let i = 0; i < numNeedles; i++) {
+      const nx = dispX + spacing * (i + 1);
+      const nLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      nLine.setAttribute("x1", nx);
+      nLine.setAttribute("y1", needleTopY);
+      nLine.setAttribute("x2", nx);
+      nLine.setAttribute("y2", needleTipY);
+      nLine.setAttribute("stroke", "#facc15");
+      nLine.setAttribute("stroke-width", "2");
+      svg.appendChild(nLine);
+    }
+
+    // Water drops below needles
+    for (let i = 0; i < numNeedles; i++) {
+      const nx = dispX + spacing * (i + 1);
+      const dropY = needleTipY + 12;
+      const tri = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+      const points = [
+        `${nx},${dropY}`,
+        `${nx - 4},${dropY + 8}`,
+        `${nx + 4},${dropY + 8}`
+      ].join(" ");
+      tri.setAttribute("points", points);
+      tri.setAttribute("fill", "#0ea5e9");
+      svg.appendChild(tri);
+    }
+
+    // Dimension helper: all dimensions in BLACK
+    function drawDimVertical(x, h1, h2, text, textRight = false) {
+      const color = "#111827";
+      const y1 = yFromInches(h1);
+      const y2 = yFromInches(h2);
+      const yTop = Math.min(y1, y2);
+      const yBottom = Math.max(y1, y2);
+
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", x);
+      line.setAttribute("y1", yTop);
+      line.setAttribute("x2", x);
+      line.setAttribute("y2", yBottom);
+      line.setAttribute("stroke", color);
+      line.setAttribute("stroke-width", "2");
+      svg.appendChild(line);
+
+      function arrow(yPos, up) {
+        const a = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+        const dy = up ? 6 : -6;
+        const pts = [
+          `${x - 4},${yPos + dy}`,
+          `${x},${yPos}`,
+          `${x + 4},${yPos + dy}`
+        ].join(" ");
+        a.setAttribute("points", pts);
+        a.setAttribute("fill", "none");
+        a.setAttribute("stroke", color);
+        a.setAttribute("stroke-width", "2");
+        svg.appendChild(a);
+      }
+      arrow(yTop, true);
+      arrow(yBottom, false);
+
+      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      label.setAttribute("x", textRight ? x + 8 : x - 8);
+      label.setAttribute("y", (yTop + yBottom) / 2);
+      label.setAttribute("fill", color);
+      label.setAttribute("font-size", "11");
+      label.setAttribute("dominant-baseline", "middle");
+      label.setAttribute("text-anchor", textRight ? "start" : "end");
+      label.textContent = text;
+      svg.appendChild(label);
+    }
+
+    // Dimensions:
+    // 1) Table height
+    drawDimVertical(rightTableX + tableWidth + 18, 0, TABLE_HEIGHT, '30"');
+
+    // 2) Tool stand height (tabletop → dispenser bottom)
+    drawDimVertical(rightTableX + tableWidth + 4, TABLE_HEIGHT, dispenserBottomHeight,
+      `${H_tool.toFixed(2)}"`);
+
+    // 3) Device stand height (floor → stand top)
+    drawDimVertical(centerX - 70, 0, H_stand, `${H_stand.toFixed(2)}"`);
+
+    // 4) DUT height
+    drawDimVertical(centerX - 45, H_stand + 0.8, dutTop, '9"');
+
+    // 5) Gap (needle tip → DUT top)
+    drawDimVertical(centerX - 85, dutTop, needleTipHeight, `${gap.toFixed(2)}"`);
+
+    const gapText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    gapText.setAttribute("x", centerX - 95);
+    gapText.setAttribute("y", (yFromInches(dutTop) + yFromInches(needleTipHeight)) / 2 - 14);
+    gapText.setAttribute("fill", "#111827");
+    gapText.setAttribute("font-size", "11");
+    gapText.textContent = "gap";
+    svg.appendChild(gapText);
+
+    // 6) Needle length (dispenser bottom → tip)
+    drawDimVertical(centerX + 55, needleTipHeight, dispenserBottomHeight,
+      `${L_needle.toFixed(2)}"`);
+
+    // 7) Floor → needle tip (extra height not otherwise obvious)
+    drawDimVertical(centerX + 80, 0, needleTipHeight,
+      `${needleTipHeight.toFixed(2)}"`, true);
+  }
+
+  // Populate dropdowns and wire events
+  populateSelect(toolSelect, TOOL_MIN, TOOL_MAX, STEP, 28);
+  populateSelect(standSelect, STAND_MIN, STAND_MAX, STEP, 35);
+  populateSelect(needleSelect, NEEDLE_MIN, NEEDLE_MAX, STEP, 1.0);
+
+  solveBtn.addEventListener("click", () => {
+    const mode = getSolveMode();
+    computeAndDraw(mode);
+  });
+
+  [toolSelect, standSelect, needleSelect, targetGapInput].forEach((el) => {
+    el.addEventListener("change", () => computeAndDraw("none"));
+    el.addEventListener("input", () => computeAndDraw("none"));
+  });
+
+  // Initial draw
+  computeAndDraw("none");
+</script>
+</body>
+</html>
